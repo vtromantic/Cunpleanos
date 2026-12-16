@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Aniversário!</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #000;
+    color: white;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  .mensagem {
+    font-size: clamp(28px, 7vw, 65px);
+    font-weight: bold;
+    animation: brilho 1s infinite alternate;
+    text-shadow: 0 0 15px #ff00ff,
+                 0 0 30px #ff00ff;
+  }
+
+  .idade {
+    font-size: 100px;
+    font-weight: bold;
+    color: #ffe66d;
+    margin-top: 35px;
+    animation: piscar 0.8s infinite alternate;
+    text-shadow: 0 0 25px gold;
+  }
+
+  .bolo {
+    font-size: 75px;
+    margin-top: 10px;
+    animation: flutuar 1s infinite alternate;
+  }
+
+  @keyframes brilho {
+    from {
+      opacity: 0.25;
+      color: #ff69b4;
+    }
+    to {
+      opacity: 1;
+      color: #ffffff;
+    }
+  }
+
+  @keyframes piscar {
+    from {
+      opacity: 0.3;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes flutuar {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-12px);
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="mensagem" id="mensagem">
+    FELIZ ANIVERSÁRIO
+  </div>
+
+  <div class="idade">16</div>
+
+  <div class="bolo">🎂</div>
+</div>
+
+<script>
+  const mensagem = document.getElementById("mensagem");
+
+  const idiomas = [
+    "FELIZ ANIVERSÁRIO",
+    "FELIZ CUMPLEAÑOS"
+  ];
+
+  let atual = 0;
+
+  setInterval(() => {
+    atual = (atual + 1) % idiomas.length;
+    mensagem.textContent = idiomas[atual];
+  }, 2000);
+</script>
+
+</body>
+</html>
