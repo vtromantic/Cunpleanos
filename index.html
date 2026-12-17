@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,110 +7,291 @@
 <title>Feliz Aniversário!</title>
 
 <style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-  body {
-    background: #000;
-    color: white;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
-  }
+body {
+  background: #000;
+  color: white;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+}
 
-  .container {
-    text-align: center;
-  }
+.container {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
 
-  .mensagem {
-    font-size: clamp(28px, 7vw, 65px);
-    font-weight: bold;
-    animation: brilho 1s infinite alternate;
-    text-shadow: 0 0 15px #ff00ff,
-                 0 0 30px #ff00ff;
-  }
+.mensagem {
+  font-size: clamp(28px, 7vw, 65px);
+  font-weight: bold;
+  animation: brilho 1s infinite alternate;
+  text-shadow: 0 0 15px #ff00ff,
+               0 0 30px #ff00ff;
+}
 
-  .idade {
-    font-size: 100px;
-    font-weight: bold;
-    color: #ffe66d;
-    margin-top: 35px;
-    animation: piscar 0.8s infinite alternate;
-    text-shadow: 0 0 25px gold;
-  }
+.idade {
+  font-size: 100px;
+  font-weight: bold;
+  color: #ffe66d;
+  margin-top: 35px;
+  animation: piscar 0.8s infinite alternate;
+  text-shadow: 0 0 25px gold;
+  transition: color 0.5s;
+}
 
-  .bolo {
-    font-size: 75px;
-    margin-top: 10px;
-    animation: flutuar 1s infinite alternate;
-  }
+.idade.mudou {
+  animation: aniversario 1s ease-out;
+  color: #fff;
+  text-shadow: 0 0 20px gold,
+               0 0 45px orange,
+               0 0 75px #ff00ff;
+}
 
-  @keyframes brilho {
-    from {
-      opacity: 0.25;
-      color: #ff69b4;
-    }
-    to {
-      opacity: 1;
-      color: #ffffff;
-    }
-  }
+.bolo {
+  font-size: 75px;
+  margin-top: 10px;
+  animation: flutuar 1s infinite alternate;
+}
 
-  @keyframes piscar {
-    from {
-      opacity: 0.3;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1.1);
-    }
-  }
+.instrucao {
+  font-size: 14px;
+  color: #aaa;
+  margin-top: 35px;
+  animation: aparecer 1.5s infinite alternate;
+}
 
-  @keyframes flutuar {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(-12px);
-    }
+#fogos {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes brilho {
+  from {
+    opacity: 0.25;
+    color: #ff69b4;
   }
+  to {
+    opacity: 1;
+    color: #fff;
+  }
+}
+
+@keyframes piscar {
+  from {
+    opacity: 0.3;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes flutuar {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes aparecer {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+@keyframes aniversario {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
 </style>
 </head>
 
 <body>
+
+<canvas id="fogos"></canvas>
 
 <div class="container">
   <div class="mensagem" id="mensagem">
     FELIZ ANIVERSÁRIO
   </div>
 
-  <div class="idade">16</div>
+  <div class="idade" id="idade">15</div>
 
   <div class="bolo">🎂</div>
+
+  <div class="instrucao" id="instrucao">
+    TOQUE NA TELA PARA UMA SURPRESA
+  </div>
 </div>
 
 <script>
-  const mensagem = document.getElementById("mensagem");
+const mensagem = document.getElementById("mensagem");
+const idade = document.getElementById("idade");
+const instrucao = document.getElementById("instrucao");
 
-  const idiomas = [
-    "FELIZ ANIVERSÁRIO",
-    "FELIZ CUMPLEAÑOS"
-  ];
+const idiomas = [
+  "FELIZ ANIVERSÁRIO",
+  "FELIZ CUMPLEAÑOS"
+];
 
-  let atual = 0;
+let atual = 0;
 
-  setInterval(() => {
-    atual = (atual + 1) % idiomas.length;
-    mensagem.textContent = idiomas[atual];
-  }, 2000);
+setInterval(() => {
+  atual = (atual + 1) % idiomas.length;
+  mensagem.textContent = idiomas[atual];
+}, 2000);
+
+
+// SISTEMA DE FOGOS DE ARTIFÍCIO
+
+const canvas = document.getElementById("fogos");
+const ctx = canvas.getContext("2d");
+
+let particulas = [];
+let ativado = false;
+
+function ajustarTela() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+ajustarTela();
+window.addEventListener("resize", ajustarTela);
+
+function criarExplosao(x, y) {
+  const quantidade = 90;
+  const cor = Math.random() * 360;
+
+  for (let i = 0; i < quantidade; i++) {
+    const angulo = Math.PI * 2 * i / quantidade;
+    const velocidade = Math.random() * 5 + 2;
+
+    particulas.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angulo) * velocidade,
+      vy: Math.sin(angulo) * velocidade,
+      vida: 100,
+      cor: cor + Math.random() * 35,
+      tamanho: Math.random() * 3 + 1
+    });
+  }
+}
+
+function animarFogos() {
+  requestAnimationFrame(animarFogos);
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  particulas.forEach((p, index) => {
+    p.x += p.vx;
+    p.y += p.vy;
+
+    p.vy += 0.035;
+    p.vx *= 0.99;
+    p.vy *= 0.99;
+
+    p.vida -= 1;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.tamanho, 0, Math.PI * 2);
+
+    ctx.fillStyle = `hsla(${p.cor}, 100%, 65%, ${p.vida / 100})`;
+
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = `hsl(${p.cor}, 100%, 65%)`;
+
+    ctx.fill();
+
+    if (p.vida <= 0) {
+      particulas.splice(index, 1);
+    }
+  });
+
+  ctx.shadowBlur = 0;
+}
+
+animarFogos();
+
+
+// INTERAÇÃO DE ANIVERSÁRIO
+
+document.body.addEventListener("click", () => {
+
+  if (ativado) return;
+
+  ativado = true;
+
+  // Muda a idade
+  idade.textContent = "16";
+
+  idade.classList.remove("mudou");
+  void idade.offsetWidth;
+  idade.classList.add("mudou");
+
+  // Remove a instrução
+  instrucao.style.transition = "opacity 1s";
+  instrucao.style.opacity = "0";
+
+  setTimeout(() => {
+    instrucao.style.display = "none";
+  }, 1000);
+
+  // Primeira explosão
+  criarExplosao(
+    canvas.width / 2,
+    canvas.height / 2
+  );
+
+  // Fogos em posições variadas
+  let quantidadeFogos = 0;
+
+  const intervalo = setInterval(() => {
+
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * (canvas.height * 0.65);
+
+    criarExplosao(x, y);
+
+    quantidadeFogos++;
+
+    if (quantidadeFogos >= 30) {
+      clearInterval(intervalo);
+    }
+
+  }, 350);
+
+});
+
 </script>
 
 </body>
 </html>
+```
