@@ -155,15 +155,26 @@ const idade = document.getElementById("idade");
 const instrucao = document.getElementById("instrucao");
 
 const idiomas = [
-  "FELIZ ANIVERSÁRIO",
-  "FELIZ CUMPLEAÑOS"
+  {
+    titulo: "FELIZ ANIVERSÁRIO",
+    instrucao: "TOQUE NA TELA PARA UMA SURPRESA"
+  },
+  {
+    titulo: "FELIZ CUMPLEAÑOS",
+    instrucao: "TOCA LA PANTALLA PARA UNA SORPRESA"
+  }
 ];
 
 let atual = 0;
 
 setInterval(() => {
+  if (ativado) return;
+
   atual = (atual + 1) % idiomas.length;
-  mensagem.textContent = idiomas[atual];
+
+  mensagem.textContent = idiomas[atual].titulo;
+  instrucao.textContent = idiomas[atual].instrucao;
+
 }, 2000);
 
 
